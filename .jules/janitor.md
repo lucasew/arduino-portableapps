@@ -1,0 +1,1 @@
+- 2025-03-04: Optimize images using oxipng when adding them to the repository.
