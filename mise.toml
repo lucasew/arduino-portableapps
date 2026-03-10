@@ -1,0 +1,47 @@
+[tools]
+"github:lucasew/workspaced" = "0.1.6"
+
+[tasks.ci]
+depends = ["lint", "test"]
+
+[tasks.lint]
+run = "workspaced codebase lint"
+
+[tasks.fmt]
+run = "workspaced codebase format"
+
+[tasks.test]
+depends = ["test:*"]
+
+[tasks."test:noop"]
+run = "echo 'noop'"
+
+[tasks.codegen]
+depends = ["codegen:*"]
+
+[tasks."codegen:noop"]
+run = "echo 'noop'"
+
+[tasks.install]
+depends = ["install:*"]
+
+[tasks."install:detect"]
+run = '''
+if [ -f package.json ]; then
+  if [ -f pnpm-lock.yaml ]; then
+    pnpm install
+  elif [ -f yarn.lock ]; then
+    yarn install
+  else
+    npm install
+  fi
+elif [ -f requirements.txt ]; then
+  pip install -r requirements.txt
+elif [ -f Cargo.toml ]; then
+  cargo fetch
+elif [ -f go.mod ]; then
+  go mod download
+else
+  echo 'No standard package manager detected.'
+fi
+'''
