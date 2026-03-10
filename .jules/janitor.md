@@ -1,0 +1,1 @@
+- 2026-03-10: Use `exit /b 1` instead of `exit` in batch files to prevent unexpectedly closing the caller's console session.
