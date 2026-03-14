@@ -1,0 +1,18 @@
+[env]
+# Environment variables
+
+[tools]
+# No specific tools to install right now, but mise is pinned to standard usage
+
+[tasks."lint:bat"]
+description = "Placeholder linting task for batch files"
+run = "echo 'Linting... (Placeholder)'"
+
+[tasks."test:bat"]
+description = "Placeholder test task for batch files"
+run = "echo 'Testing... (Placeholder)'"
+
+[tasks."ci"]
+description = "CI task that runs all linters and tests"
+depends = ["lint:*", "test:*"]
+run = "echo 'CI completed successfully.'"

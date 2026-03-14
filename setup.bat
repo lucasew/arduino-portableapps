@@ -1,21 +1,29 @@
 @echo off
-
 rem cd to the folder where this script is
 rem https://stackoverflow.com/questions/672693/windows-batch-file-starting-directory-when-run-as-admin
 cd /d %~dp0
 
-if not exist App\arduino\arduino.exe (
-    echo Arduino not extracted in App\arduino
-    color 47
-    pause > nul
-    exit
-)
+call :CheckArduino || exit /b 1
+call :GetVersion
+call :GenerateAppInfo
+call :CreateSymlink || exit /b 1
 
+pause >nul
+exit /b 0
+
+:CheckArduino
+if not exist App\arduino\arduino.exe (
+    call :ErrorHandler "Arduino not extracted in App\arduino"
+    exit /b 1
+)
+exit /b 0
+
+:GetVersion
 for /f %%i in ('powershell "(Get-Item -path ./App/arduino/arduino.exe).VersionInfo.ProductVersion"') do set VERSION=%%i
 set DISPVERSION=%VERSION:.=%
+exit /b 0
 
-rem for /f %%i in ('powershell ^"$env:VERSION.Replace(^".^", ^"^")^"') do set DISPVERSION=%%i
-
+:GenerateAppInfo
 (
 echo # Dont change information here cause it will be overwritten using setup.cmd
 echo [Version]
@@ -41,19 +49,24 @@ echo [Control]
 echo Icons=1
 echo Start=App\arduino\arduino.exe
 ) > App\AppInfo\appinfo.ini
+exit /b 0
 
+:CreateSymlink
 pushd App\arduino
 net session 1>nul 2>nul
-if %errorLevel% == 0 (
-    color 27
-) else (
-    echo You are not a admin
-    color 47
-    pause > nul
-    exit
+if %errorLevel% neq 0 (
+    popd
+    call :ErrorHandler "You are not a admin"
+    exit /b 1
 )
+color 27
 echo Creating symlink to data
 mklink /D portable ..\..\Data
 popd
+exit /b 0
 
-pause >nul
+:ErrorHandler
+echo %~1
+color 47
+pause > nul
+exit /b 1
